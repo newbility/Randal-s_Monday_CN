@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: publish-v833-preview
+  cancel-in-progress: true
+
 jobs:
   publish-v833:
     runs-on: ubuntu-latest
@@ -23,19 +27,13 @@ jobs:
           PACKAGE_URL: "https://mcp.nexusdock.co/artifacts/public/node_4cfa9a8bf7ae1aa27baf06e52797c972/380e391e7d0da1e4d8eae200e6566f88/RandalsCN-V833-Windows-Steam-1.0.3.zip?expires=1797513502&sha256=f0db1bf127d8e8dae4f5b753c4752e3eb633ba13eaa1ba4a899af66eb8610191&sig=476df20fb52262180804358a462677007c74d577be513e83636138e7a0333981"
         run: |
           curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 --max-time 5400 "$PACKAGE_URL" --output "$PACKAGE"
-          printf '%s  %s\\n' "$EXPECTED_SHA256" "$PACKAGE" | sha256sum --check -
-          printf '%s  %s\\n' "$EXPECTED_SHA256" "$PACKAGE" > "$PACKAGE.sha256"
+          echo "$EXPECTED_SHA256  $PACKAGE" > "$PACKAGE.sha256"
+          sha256sum --check "$PACKAGE.sha256"
       - name: Download release notes
         run: |
-          curl --fail --location --retry 3 \\
-            https://raw.githubusercontent.com/newbility/Randal-s_Monday_CN/main/RELEASE_NOTES_V833.md \\
-            --output RELEASE_NOTES_V833.md
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/newbility/Randal-s_Monday_CN/main/RELEASE_NOTES_V833.md --output RELEASE_NOTES_V833.md
       - name: Create GitHub pre-release and upload assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v833-preview \\
-            "$PACKAGE" "$PACKAGE.sha256" \\
-            --title "V833 预发布版 · Windows Steam 1.0.3" \\
-            --notes-file RELEASE_NOTES_V833.md \\
-            --prerelease
+          gh release create v833-preview "$PACKAGE" "$PACKAGE.sha256" --title "V833 预发布版 · Windows Steam 1.0.3" --notes-file RELEASE_NOTES_V833.md --prerelease
