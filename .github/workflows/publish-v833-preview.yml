@@ -39,3 +39,5 @@ jobs:
             --title "V833 预发布版 · Windows Steam 1.0.3" \
             --notes-file RELEASE_NOTES_V833.md \
             --prerelease
+
+# retry after workflow file reached the default branch
